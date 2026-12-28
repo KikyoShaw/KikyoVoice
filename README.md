@@ -23,7 +23,7 @@
 
 处理器需要支持 AVX2、FMA 和 F16C 指令。
 
-在 Visual Studio Developer PowerShell 中进入项目目录，执行：
+在项目目录打开 PowerShell，执行：
 
 ```powershell
 npm install
