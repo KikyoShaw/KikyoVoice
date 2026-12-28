@@ -3,6 +3,56 @@
 //! and a Windows SDK. No compiler or runtime is downloaded by this build script.
 use std::{env, path::PathBuf};
 
+fn configure_msvc_clang(build: &mut cc::Build) {
+    const SETUP_HELP: &str = "KikyoVoice requires clang-cl.exe, Visual Studio C++ build tools and a Windows SDK. Install LLVM or the Visual Studio 'C++ Clang tools for Windows' component. For a custom installation, set CXX to the full path of clang-cl.exe.";
+    let target = env::var("TARGET").expect("Cargo must provide TARGET");
+    let prefix = if env::var("HOST").ok().as_deref() == Some(target.as_str()) { "HOST_CXX" } else { "TARGET_CXX" };
+    let overrides = [format!("CXX_{target}"), format!("CXX_{}", target.replace('-', "_")), prefix.into(), "CXX".into()];
+    for key in &overrides {
+        println!("cargo:rerun-if-env-changed={key}");
+    }
+    for key in ["PATH", "ProgramFiles", "ProgramFiles(x86)", "CC_PREFER_CLANG_CL_OVER_MSVC"] {
+        println!("cargo:rerun-if-env-changed={key}");
+    }
+
+    // Let cc preserve target-specific CXX settings, compiler arguments and wrappers.
+    build.prefer_clang_cl_over_msvc(true);
+    let configured = overrides.iter().any(|key| env::var_os(key).is_some());
+    let prefer_msvc = env::var("CC_PREFER_CLANG_CL_OVER_MSVC")
+        .is_ok_and(|value| matches!(value.to_ascii_lowercase().as_str(), "0" | "no" | "false"));
+    if !configured && !prefer_msvc {
+        let in_path = env::var_os("PATH").is_some_and(|paths| {
+            env::split_paths(&paths).any(|dir| dir.join("clang-cl.exe").is_file())
+        });
+        let in_visual_studio = cc::windows_registry::find(&target, "clang-cl.exe").is_some();
+        if !in_path && !in_visual_studio {
+            // Standalone LLVM installers need not add their bin directory to PATH.
+            if let Some(compiler) = ["ProgramFiles", "ProgramFiles(x86)"].into_iter()
+                .filter_map(env::var_os)
+                .map(|root| PathBuf::from(root).join("LLVM/bin/clang-cl.exe"))
+                .find(|path| path.is_file())
+            {
+                build.compiler(compiler);
+            } else {
+                panic!("clang-cl.exe was not found in PATH, Visual Studio or the standard LLVM installation directories.\n{SETUP_HELP}");
+            }
+        }
+    }
+
+    // clang-cl discovery does not supply the MSVC/SDK include and library paths.
+    // Apply the discovered environment to build subprocesses only.
+    if let Some(msvc) = cc::windows_registry::find(&target, "cl.exe") {
+        for (name, value) in msvc.get_envs() {
+            if let Some(value) = value {
+                build.env(name, value);
+            }
+        }
+    }
+    let compiler = build.try_get_compiler()
+        .unwrap_or_else(|error| panic!("{SETUP_HELP}\nCompiler discovery failed: {error}"));
+    assert!(compiler.is_like_clang_cl(), "{SETUP_HELP}\nSelected compiler: {}", compiler.path().display());
+}
+
 fn main() {
     for name in ["KIKYO_VOICE_NATIVE_LIB_DIR", "KIKYO_VOICE_NATIVE_DIR", "CXX"] {
         println!("cargo:rerun-if-env-changed={name}");
@@ -49,13 +99,8 @@ fn main() {
             .define("NDEBUG", None)
             .warnings(false);
         if msvc {
-            // clang-cl accepts the engine's Clang extensions and emits the MSVC ABI.
-            // cc applies the target CRT selection so it remains aligned with Rust.
-            let compiler = env::var_os("CXX").unwrap_or_else(|| "clang-cl".into());
-            let compiler_name = PathBuf::from(&compiler);
-            assert!(compiler_name.file_stem().is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("clang-cl")),
-                "MSVC inference requires clang-cl; install LLVM, Visual Studio C++ build tools and a Windows SDK, then set CXX to clang-cl.exe");
-            build.compiler(compiler);
+            // clang-cl emits the MSVC ABI; cc selects the matching target CRT.
+            configure_msvc_clang(&mut build);
             for flag in ["/EHsc", "/utf-8", "/arch:AVX2", "/clang:-mfma", "/clang:-mf16c", "/clang:-ffp-contract=off"] {
                 build.flag(flag);
             }

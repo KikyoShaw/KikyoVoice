@@ -15,4 +15,4 @@ metal = []      # macOS のみ
 directml = []   # Windows のみ
 
 [build-dependencies]
-cc = "1"
+cc = "1.16"

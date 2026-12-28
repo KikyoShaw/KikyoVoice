@@ -18,7 +18,7 @@
 - Node.js 22 和 npm。
 - Rust stable，使用 Windows MSVC 工具链。
 - Visual Studio Build Tools，勾选“使用 C++ 的桌面开发”和 Windows SDK。
-- LLVM，并确保能使用 `clang-cl` 命令。
+- LLVM，或 Visual Studio 中的“适用于 Windows 的 C++ Clang 工具”（提供 `clang-cl.exe`）。
 - Microsoft Edge WebView2 Runtime。
 
 处理器需要支持 AVX2、FMA 和 F16C 指令。
