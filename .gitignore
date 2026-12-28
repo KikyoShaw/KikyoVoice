@@ -1,10 +1,50 @@
+# 本地依赖、构建输出及生成文件
 node_modules/
 dist/
 target/
-**/target/
-src-tauri/gen/
-.DS_Store
+/src-tauri/gen/
+.vite/
+.cache/
+*.tsbuildinfo
+coverage/
+
+# 本地模型和权重，不随源码入库
+/models/
+/weights/
+*.pth
+*.pt
+*.index
+pytorch_model.bin
+
+# 日志、崩溃转储和临时文件
 *.log
+*.log.*
+*.dmp
+*.stackdump
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# 本机环境配置，保留示例文件
 .env
 .env.*
 !.env.example
+!.env.*.example
+
+# 编辑器缓存及个人配置
+.vs/
+.idea/
+.vscode/*.local.json
+*.VC.db*
+*.VC.opendb
+*.ipch
+
+# 操作系统生成文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Cargo.lock、package-lock.json 和共享的 .vscode 配置保留入库
