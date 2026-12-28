@@ -37,7 +37,7 @@ pytorch_model.bin
 # 编辑器缓存及个人配置
 .vs/
 .idea/
-.vscode/*.local.json
+.vscode/
 *.VC.db*
 *.VC.opendb
 *.ipch
@@ -47,4 +47,4 @@ pytorch_model.bin
 Thumbs.db
 Desktop.ini
 
-# Cargo.lock、package-lock.json 和共享的 .vscode 配置保留入库
+# Cargo.lock、package-lock.json 保留入库
