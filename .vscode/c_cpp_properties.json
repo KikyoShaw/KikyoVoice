@@ -1,0 +1,19 @@
+{
+  "configurations": [
+    {
+      "name": "Windows x64",
+      "compilerPath": "clang-cl.exe",
+      "intelliSenseMode": "windows-clang-x64",
+      "includePath": [
+        "${workspaceFolder}/native/rvc/include",
+        "${workspaceFolder}/native/rvc/src",
+        "${workspaceFolder}/native/rvc/third_party/DirectX-Headers/include"
+      ],
+      "defines": ["RVCN_WITH_DIRECTML", "NOMINMAX", "WIN32_LEAN_AND_MEAN"],
+      "compilerArgs": ["/arch:AVX2"],
+      "cStandard": "c17",
+      "cppStandard": "c++20"
+    }
+  ],
+  "version": 4
+}

@@ -1,0 +1,35 @@
+[package]
+name = "kikyo-voice"
+version = "0.1.0"
+description = "Local real-time voice conversion desktop application"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "MIT"
+default-run = "KikyoVoice"
+
+[[bin]]
+name = "KikyoVoice"
+path = "src/main.rs"
+
+[lib]
+name = "kikyo_voice_lib"
+crate-type = ["rlib"]
+
+[features]
+default = ["directml"]
+directml = ["voice-core/directml"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+voice-core = { path = "../crates/voice-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
